@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>EVIDA PRO — ESG & B-Corp OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ─── TOKENS ─── */
+:root{
+  --bg:#F6F8FA;--card:#fff;--sb:#0D1B2A;--sb2:#152236;
+  --border:#D8DEE4;--border2:#B0BAC4;
+  --text:#0D1117;--t2:#57606A;--t3:#8B949E;
+  --green:#1A7F4B;--g2:#2EA866;--gb:#E6F4EC;--gd:#173404;
+  --amber:#C4760A;--ab:#FFF3D6;--ad:#412402;
+  --red:#B91C1C;--rb:#FEE2E2;--rd:#501313;
+  --blue:#1D6FBF;--bb:#DBEAFE;--bd:#042C53;
+  --r:6px;--r2:10px;--r3:14px;
+  --mono:'Geist Mono',monospace;--sans:'DM Sans',sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px}
+/* ─── LOGIN ─── */
+#login-screen{position:fixed;inset:0;background:var(--sb);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:var(--card);border-radius:var(--r3);padding:2.5rem;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.login-logo{font-family:var(--mono);font-size:1.6rem;font-weight:600;color:var(--sb);margin-bottom:.25rem}
+.login-sub{font-size:.75rem;color:var(--t2);margin-bottom:1.75rem}
+.login-label{font-family:var(--mono);font-size:.6rem;color:var(--t2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem;display:block}
+.login-input{width:100%;padding:.65rem .85rem;border:1px solid var(--border2);border-radius:var(--r);font-size:.8rem;font-family:var(--sans);outline:none;transition:border-color .2s;margin-bottom:.75rem;background:var(--bg);color:var(--text)}
+.login-input:focus{border-color:var(--green)}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.25rem}
+.role-opt{border:1.5px solid var(--border);border-radius:var(--r);padding:.6rem .75rem;cursor:pointer;transition:all .15s;text-align:center}
+.role-opt:hover{border-color:var(--green);background:var(--gb)}
+.role-opt.sel{border-color:var(--green);background:var(--gb)}
+.role-opt-name{font-size:.75rem;font-weight:600;color:var(--text)}
+.role-opt-desc{font-size:.62rem;color:var(--t3)}
+.login-btn{width:100%;padding:.75rem;background:var(--green);border:none;border-radius:var(--r);color:#fff;font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--sans);transition:background .15s}
+.login-btn:hover{background:var(--g2)}
+/* ─── LAYOUT ─── */
+#app{display:none;height:100vh;flex-direction:column}
+#app.show{display:flex}
+#topnav{height:48px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.25rem;gap:.75rem;flex-shrink:0;box-shadow:var(--shadow)}
+.tn-logo{font-family:var(--mono);font-size:.95rem;font-weight:600;color:var(--sb);letter-spacing:.04em}
+.tn-sep{color:var(--border2)}
+.tn-company{font-size:.78rem;color:var(--t2)}
+#tn-alerts{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.alert-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:.65rem;font-weight:500;cursor:pointer;transition:opacity .15s}
+.ap-r{background:var(--rb);color:var(--red)}
+.ap-a{background:var(--ab);color:var(--amber)}
+.tn-user{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:4px 8px;border-radius:var(--r);transition:background .15s}
+.tn-user:hover{background:var(--bg)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.6rem;font-weight:600;color:#fff}
+.tn-name{font-size:.75rem;font-weight:500}
+.role-tag{font-size:.58rem;padding:1px 6px;border-radius:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.rt-admin{background:var(--gb);color:var(--gd)}
+.rt-op{background:var(--bb);color:var(--bd)}
+.rt-audit{background:var(--ab);color:var(--ad)}
+.rt-sup{background:#F0F3F5;color:var(--t2)}
+/* ─── MAIN AREA ─── */
+#workspace{flex:1;display:flex;overflow:hidden}
+/* ─── SIDEBAR ─── */
+#sidebar{width:210px;min-width:210px;background:var(--sb);display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid rgba(255,255,255,0.05)}
+.sb-sec{font-family:var(--mono);font-size:.52rem;color:rgba(255,255,255,.22);letter-spacing:.14em;text-transform:uppercase;padding:14px 14px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:.75rem;color:rgba(255,255,255,.5);position:relative;transition:all .12s;border-radius:0;user-select:none}
+.sb-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.sb-item.active{background:rgba(46,168,102,.18);color:#fff}
+.sb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2.5px;background:var(--g2)}
+.sb-icon{width:14px;text-align:center;font-size:.8rem;flex-shrink:0}
+.sb-badge{margin-left:auto;font-family:var(--mono);font-size:.55rem;padding:1px 5px;border-radius:8px}
+.sb-badge.red{background:var(--red);color:#fff}
+.sb-badge.green{background:rgba(46,168,102,.25);color:#7DDF9E}
+.sb-hidden{display:none}
+/* ─── CONTENT ─── */
+#content{flex:1;overflow-y:auto;padding:1.25rem;min-width:0}
+/* ─── PANELS ─── */
+.panel{display:none}.panel.active{display:block;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+/* ─── PANEL HEADER ─── */
+.ph{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.ph-title{font-size:.95rem;font-weight:600}
+.ph-sub{font-size:.7rem;color:var(--t3)}
+.ph-actions{margin-left:auto;display:flex;gap:.5rem}
+/* ─── CARDS ─── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.1rem;box-shadow:var(--shadow)}
+.card-title{font-size:.8rem;font-weight:600;margin-bottom:.15rem}
+.card-sub{font-size:.65rem;color:var(--t3)}
+/* ─── GRIDS ─── */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-bottom:.85rem}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-bottom:.85rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-bottom:.85rem}
+.g13{display:grid;grid-template-columns:200px 1fr;gap:.85rem;margin-bottom:.85rem}
+/* ─── METRICS ─── */
+.metric{background:var(--bg);border-radius:var(--r);padding:.85rem}
+.m-lbl{font-size:.62rem;color:var(--t3);margin-bottom:.3rem}
+.m-val{font-size:1.6rem;font-weight:500;color:var(--text);line-height:1;font-family:var(--mono)}
+.m-sub{font-size:.62rem;color:var(--t3);margin-top:.2rem}
+/* ─── TAGS ─── */
+.tag{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:.58rem;padding:2px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.tg{background:var(--gb);color:var(--gd)}.ta{background:var(--ab);color:var(--ad)}
+.tr{background:var(--rb);color:var(--rd)}.tb{background:var(--bb);color:var(--bd)}.tgr{background:#F0F3F5;color:var(--t2)}
+/* ─── PROGRESS ─── */
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .8s ease}
+.pf-g{background:var(--green)}.pf-a{background:var(--amber)}.pf-r{background:var(--red)}.pf-b{background:var(--blue)}
+/* ─── ALERTS ─── */
+.al{display:flex;gap:8px;padding:8px 12px;border-radius:var(--r);margin-bottom:.5rem;font-size:.72rem;border-left:2.5px solid}
+.al-a{background:var(--ab);border-color:var(--amber);color:var(--ad)}
+.al-r{background:var(--rb);border-color:var(--red);color:var(--rd)}
+.al-g{background:var(--gb);border-color:var(--green);color:var(--gd)}
+/* ─── TABLE ─── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:var(--mono);font-size:.58rem;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;text-align:left;border-bottom:1px solid var(--border)}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--border);font-size:.73rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg)}
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:var(--r);font-size:.72rem;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--card);color:var(--text);transition:all .12s;font-family:var(--sans)}
+.btn:hover{background:var(--bg)}
+.btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.btn.p:hover{background:var(--g2)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:3px 9px;font-size:.65rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* ─── TABS ─── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:.85rem}
+.tab{padding:6px 14px;font-size:.72rem;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+.tab:hover:not(.on){color:var(--text)}
+.tp{display:none}.tp.on{display:block}
+/* ─── CHECKLIST ─── */
+.chk{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.chk:hover{background:var(--bg);padding-left:6px;padding-right:6px;margin:0 -6px;border-radius:var(--r)}
+.chk:last-child{border-bottom:none}
+.cb{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;flex-shrink:0;margin-top:1px;transition:all .15s}
+.cb.done{background:var(--green);border-color:var(--green)}
+.cb.half{background:var(--amber);border-color:var(--amber)}
+/* ─── RING ─── */
+.ring-wrap{position:relative;width:110px;height:110px}
+.ring-svg{transform:rotate(-90deg)}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-n{font-family:var(--mono);font-size:1.4rem;font-weight:600;line-height:1}
+.ring-t{font-family:var(--mono);font-size:.55rem;color:var(--t3)}
+/* ─── KPI EDITOR ─── */
+.kpi-row{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:var(--r);transition:background .1s;margin-bottom:2px}
+.kpi-row:hover{background:var(--bg)}
+.k-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.k-name{flex:1;font-size:.72rem;font-weight:500;min-width:0}
+.k-calc{font-size:.6rem;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.k-freq{font-family:var(--mono);font-size:.58rem;color:var(--t3);min-width:52px;text-align:right}
+.k-val{font-family:var(--mono);font-size:.72rem;min-width:75px;text-align:right}
+.k-edit{opacity:0;transition:opacity .1s;flex-shrink:0}
+.kpi-row:hover .k-edit{opacity:1}
+/* ─── EVIDENCE ─── */
+.ev-card{border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;cursor:pointer;transition:border-color .15s}
+.ev-card:hover{border-color:var(--green)}
+.ev-icon{width:30px;height:30px;border-radius:var(--r);background:var(--gb);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ev-name{font-size:.73rem;font-weight:500}
+.ev-meta{font-size:.62rem;color:var(--t3);margin-top:1px}
+.ev-kpi{font-family:var(--mono);font-size:.58rem;color:var(--blue);margin-top:3px}
+/* ─── SUPPLIER ─── */
+.sup-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:5px;cursor:pointer;transition:border-color .15s}
+.sup-row:hover{border-color:var(--g2)}
+.sup-score{font-family:var(--mono);font-size:1.1rem;font-weight:600;min-width:30px;text-align:center}
+/* ─── MODAL ─── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,27,42,.55);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--r3);padding:1.5rem;width:460px;max-width:94vw;max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.modal-title{font-size:.9rem;font-weight:600;margin-bottom:.2rem}
+.modal-sub{font-size:.7rem;color:var(--t3);margin-bottom:1.1rem}
+.form-label{font-family:var(--mono);font-size:.58rem;color:var(--t2);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.25rem;display:block;margin-top:.65rem}
+.form-label:first-child{margin-top:0}
+.form-ctrl{width:100%;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--r);font-size:.78rem;font-family:var(--sans);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.form-ctrl:focus{border-color:var(--green)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--r2);padding:1.2rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.upload-zone:hover{border-color:var(--green);background:var(--gb)}
+.calc-box{background:var(--gb);border:1px solid var(--green);border-radius:var(--r);padding:10px 12px;margin:.75rem 0}
+.calc-result{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--green);line-height:1}
+.calc-note{font-size:.62rem;color:var(--gd);margin-top:3px}
+.modal-footer{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--border)}
+/* ─── NOTIF TOAST ─── */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--sb);color:#fff;padding:10px 16px;border-radius:var(--r2);font-size:.75rem;opacity:0;transform:translateY(10px);transition:all .25s;z-index:9000;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+/* ─── TOPIC ROW ─── */
+.topic-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.topic-row:last-child{border-bottom:none}
+.topic-icon{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.topic-name{font-size:.73rem;font-weight:500;flex:1;min-width:0}
+.topic-sub{font-size:.6rem;color:var(--t3)}
+.topic-prog{width:70px;flex-shrink:0}
+.topic-pts{font-family:var(--mono);font-size:.68rem;font-weight:600;min-width:28px;text-align:right}
+/* ─── REPORT ─── */
+.rpt-card{border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;margin-top:.75rem;background:var(--card)}
+.rpt-title{font-size:1.1rem;font-weight:500;font-family:'Georgia',serif;color:var(--text)}
+.rpt-bar{height:2.5px;background:var(--green);width:3rem;margin:10px 0}
+/* ─── CHART CONTAINERS ─── */
+.chart-wrap{position:relative;height:180px}
+/* ─── SCORE ENGINE ─── */
+.score-section{background:var(--gb);border:1px solid rgba(46,168,102,.2);border-radius:var(--r);padding:.85rem;margin-bottom:.65rem}
+.score-area{font-size:.7rem;font-weight:600;color:var(--gd);margin-bottom:.35rem}
+.score-detail{font-size:.65rem;color:var(--gd);line-height:1.6}
+/* ─── ROLE RESTRICTED ─── */
+.restricted{opacity:.35;pointer-events:none;cursor:not-allowed}
+.restricted::after{content:'🔒';margin-left:4px;font-size:.7rem}
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN ═══════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">EVIDA</div>
+    <div class="login-sub">ESG & B-Corp OS para pymes · Selecciona rol para el demo</div>
+    <label class="login-label">Empresa</label>
+    <input class="login-input" value="Inmotex · Musafil" id="l-company" readonly>
+    <label class="login-label" style="margin-bottom:.4rem">Correo electrónico</label>
+    <input class="login-input" value="albert@inmotex.com" id="l-email">
+    <label class="login-label" style="margin-bottom:.4rem">Ingresar como</label>
+    <div class="role-grid" id="role-grid">
+      <div class="role-opt sel" data-role="admin" onclick="selRole(this)"><div class="role-opt-name">Admin Owner</div><div class="role-opt-desc">Acceso completo</div></div>
+      <div class="role-opt" data-role="operador" onclick="selRole(this)"><div class="role-opt-name">Operador</div><div class="role-opt-desc">KPIs y evidencias</div></div>
+      <div class="role-opt" data-role="auditor" onclick="selRole(this)"><div class="role-opt-name">Auditor</div><div class="role-opt-desc">Solo lectura</div></div>
+      <div class="role-opt" data-role="proveedor" onclick="selRole(this)"><div class="role-opt-name">Proveedor</div><div class="role-opt-desc">Sus documentos</div></div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar a EVIDA →</button>
+    <div style="text-align:center;font-size:.65rem;color:#8B949E;margin-top:.85rem">Firebase Auth · Firestore · Multi-tenant</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ APP ═══════════════════════ -->
+<div id="app">
+
+  <!-- TOPNAV -->
+  <div id="topnav">
+    <span class="tn-logo">EVIDA</span>
+    <span class="tn-sep">·</span>
+    <span class="tn-company" id="tn-co">—</span>
+    <span class="tn-sep" style="margin-left:auto">·</span>
+    <div id="tn-alerts">
+      <div class="alert-pill ap-r" title="Scope 1 Feb pendiente">⚠ 1 pendiente</div>
+      <div class="alert-pill ap-a" title="3 proveedores sin contrato">◎ 3 sin contrato</div>
+    </div>
+    <span class="tn-sep">·</span>
+    <div class="tn-user" onclick="logout()">
+      <div class="avatar" id="tn-avatar">AP</div>
+      <div>
+        <div class="tn-name" id="tn-name">Albert Peña</div>
+        <span class="role-tag rt-admin" id="tn-role">Admin</span>
+      </div>
+      <span style="font-size:.65rem;color:var(--t3);margin-left:4px">↩</span>
+    </div>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div id="workspace">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <div class="sb-sec">Principal</div>
+      <div class="sb-item active" onclick="go('dashboard',this)"><span class="sb-icon">▦</span>Dashboard ESG</div>
+      <div class="sb-item" onclick="go('bcorp',this)" id="sb-bcorp"><span class="sb-icon">◎</span>B-Corp 2025<span class="sb-badge red">3</span></div>
+      <div class="sb-item" onclick="go('score',this)"><span class="sb-icon">★</span>Motor de Score</div>
+      <div class="sb-sec">Medición</div>
+      <div class="sb-item" onclick="go('carbon',this)"><span class="sb-icon">◌</span>Carbono Scope 1+2</div>
+      <div class="sb-item" onclick="go('kpis',this)"><span class="sb-icon">▤</span>KPIs — Editor</div>
+      <div class="sb-item" onclick="go('evidence',this)"><span class="sb-icon">◧</span>Evidencias<span class="sb-badge green">8</span></div>
+      <div class="sb-sec">Cadena</div>
+      <div class="sb-item" onclick="go('suppliers',this)"><span class="sb-icon">◈</span>Proveedores</div>
+      <div class="sb-sec">Reportes</div>
+      <div class="sb-item" onclick="go('reports',this)"><span class="sb-icon">◱</span>Reportes PDF</div>
+      <div class="sb-sec" id="sb-admin-section">Sistema</div>
+      <div class="sb-item" onclick="go('users',this)" id="sb-users"><span class="sb-icon">◍</span>Usuarios & Roles</div>
+      <div class="sb-item" onclick="go('settings',this)" id="sb-settings"><span class="sb-icon">◎</span>Configuración</div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="panel active" id="pg-dashboard">
+        <div class="ph">
+          <div><div class="ph-title">Dashboard ESG</div><div class="ph-sub">Inmotex · Musafil · Ciclo 2026 · Q1 — companyId: <code>inmotex_001</code></div></div>
+          <div class="ph-actions">
+            <button class="btn" onclick="openM('m-kpi')" id="btn-kpi">+ Registrar KPI</button>
+            <button class="btn p" onclick="openM('m-ev')" id="btn-ev">↑ Subir evidencia</button>
+          </div>
+        </div>
+        <div class="al al-r"><b>!</b><span><b>Emisiones Scope 1 Febrero:</b> pendiente de registro. Afecta BIA en ~4 pts y cumplimiento Climate Action.</span></div>
+        <div class="al al-a"><b>⚠</b><span><b>Finca El Chivo:</b> sin contrato GOTS firmado. Requerido para cadena de custodia certificable.</span></div>
+        <!-- KPI Cards -->
+        <div class="g4">
+          <div class="card"><div class="metric"><div class="m-lbl">BIA Score · Ciclo 2026</div><div class="m-val" style="color:var(--amber)">42<span style="font-size:.9rem;color:var(--t3)">/80</span></div><div class="prog" style="margin-top:6px"><div class="pf pf-a" style="width:52%"></div></div><div class="m-sub">Faltan 38 pts para certificar</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Emisiones Scope 1+2</div><div class="m-val">4.2<span style="font-size:.75rem;color:var(--t3)"> tCO₂e</span></div><div class="m-sub" style="color:var(--green)">▼ 12% vs período anterior</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Evidencias archivadas</div><div class="m-val" style="color:var(--green)">8</div><div class="m-sub">5 verificadas · 3 en revisión</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Proveedores documentados</div><div class="m-val">4<span style="font-size:.9rem;color:var(--t3)">/7</span></div><div class="m-sub" style="color:var(--red)">3 sin contrato firmado</div></div></div>
+        </div>
+        <!-- Charts + Topics -->
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Evolución emisiones CO₂e — 2026</div>
+            <div class="chart-wrap"><canvas id="chart-emissions"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Score por Impact Topic</div>
+            <div class="chart-wrap"><canvas id="chart-radar"></canvas></div>
+          </div>
+        </div>
+        <div class="g13">
+          <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div class="card-title" style="text-align:center">Puntaje B-Corp</div>
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 110 110" width="110" height="110">
+                <circle fill="none" stroke="var(--border)" stroke-width="8" cx="55" cy="55" r="46"/>
+                <circle fill="none" stroke="var(--amber)" stroke-width="8" stroke-linecap="round"
+                  cx="55" cy="55" r="46" id="main-ring"
+                  stroke-dasharray="0 289" style="transition:stroke-dasharray 1.2s ease"/>
+              </svg>
+              <div class="ring-label">
+                <div class="ring-n" style="color:var(--amber)">42</div>
+                <div class="ring-t">de 80 mín.</div>
+              </div>
+            </div>
+            <span class="tag ta">En progreso · 52%</span>
+            <div style="width:100%">
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:.6rem;color:var(--t3);margin-bottom:3px"><span>Completado</span><span style="color:var(--green)">52%</span></div>
+              <div class="prog"><div class="pf pf-g" style="width:52%"></div></div>
+              <div style="font-size:.62rem;color:var(--t3);margin-top:4px;text-align:center">Objetivo: 80 pts · Q4 2026</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.5rem">7 Impact Topics — B-Corp 2025 <span style="font-weight:400;font-size:.65rem;color:var(--t3)">(nuevos estándares vigentes)</span></div>
+            <div id="topics-dash"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ B-CORP ═══ -->
+      <div class="panel" id="pg-bcorp">
+        <div class="ph"><div class="ph-title">Cumplimiento B-Corp 2025</div><div class="ph-sub">7 Impact Topics · Foundation Requirements · Nuevos estándares B Lab abril 2025</div></div>
+        <div class="g4">
+          <div class="card"><div class="metric"><div class="m-lbl">Score actual</div><div class="m-val" style="color:var(--amber)">42</div><div class="m-sub">de 250+ disponibles</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Mínimo B-Corp</div><div class="m-val">80</div><div class="m-sub">para certificar</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Foundation Req.</div><div class="m-val" style="color:var(--green)">14</div><div class="m-sub">de 32 completados</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Puntos rápidos HOY</div><div class="m-val" style="color:var(--blue)">+19</div><div class="m-sub">con 5 acciones</div></div></div>
+        </div>
+        <div class="tabs">
+          <div class="tab on" onclick="tab(this,'tb-f')">Foundation Requirements</div>
+          <div class="tab" onclick="tab(this,'tb-t')">7 Impact Topics</div>
+          <div class="tab" onclick="tab(this,'tb-r')">Recomendaciones IA</div>
+        </div>
+        <div class="tp on" id="tb-f">
+          <div class="g2">
+            <div class="card"><div class="card-title" style="margin-bottom:.65rem">Checklist Foundation</div><div id="found-list"></div></div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:.75rem">Puntos por Impact Topic</div>
+              <div class="chart-wrap" style="height:220px"><canvas id="chart-bar-topics"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div class="tp" id="tb-t"><div id="topics-detail"></div></div>
+        <div class="tp" id="tb-r">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.85rem">🤖 Recomendaciones automáticas — ordenadas por impacto en score</div>
+            <div class="al al-a"><b>⚡ +8 pts</b><div>Documenta política de <b>no trabajo infantil</b> con tus 7 fincas proveedoras. Requiere: 1 PDF firmado por cada agricultor. Impacta: Human Rights + Community.</div></div>
+            <div class="al al-a"><b>⚡ +6 pts</b><div>Registra emisiones <b>Scope 1 y 2 completos</b> de los últimos 12 meses con evidencias (facturas). Impacta: Climate Action.</div></div>
+            <div class="al al-a"><b>⚡ +5 pts</b><div>Modifica los <b>estatutos de la C.A.</b> para incluir lenguaje de gobernanza de stakeholders. Requiere: acta notariada. Impacta: Purpose & Governance.</div></div>
+            <div class="al al-g"><b>✓ +4 pts ya logrados</b><div>Proceso mecánico sin químicos documentado → Environmental Stewardship. Fichas de lote → Governance + Community.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SCORE ENGINE ═══ -->
+      <div class="panel" id="pg-score">
+        <div class="ph"><div class="ph-title">Motor de Score B-Corp</div><div class="ph-sub">Cálculo automático — marca lo que tienes y el score se actualiza en tiempo real</div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Simulador de puntaje interactivo</div>
+            <div id="score-checklist"></div>
+            <div style="margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <span style="font-size:.75rem;font-weight:600">Score calculado:</span>
+                <span style="font-family:var(--mono);font-size:1.5rem;font-weight:600" id="live-score" style="color:var(--amber)">42</span>
+              </div>
+              <div class="prog" style="margin-top:6px"><div class="pf pf-a" id="score-bar" style="width:52%"></div></div>
+              <div id="score-status" style="font-size:.65rem;color:var(--t3);margin-top:4px">Faltan 38 puntos para certificar</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Score por categoría</div>
+            <div class="chart-wrap" style="height:240px"><canvas id="chart-score-doughnut"></canvas></div>
+            <div class="chart-wrap" style="height:160px;margin-top:10px"><canvas id="chart-score-time"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CARBON ═══ -->
+      <div class="panel" id="pg-carbon">
+        <div class="ph"><div class="ph-title">Carbono — Scope 1 & 2</div><div class="ph-sub">GHG Protocol · Factores IPCC AR6 · Venezuela 2026</div>
+          <div class="ph-actions"><button class="btn p" onclick="openM('m-carbon')" id="btn-carbon">+ Registrar consumo</button></div></div>
+        <div class="g3">
+          <div class="card"><div class="metric"><div class="m-lbl">Scope 1 — combustión directa</div><div class="m-val">1.8<span style="font-size:.8rem;color:var(--t3)"> t</span></div><div class="m-sub">Gasolina + gas LP acum. 2026</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Scope 2 — electricidad</div><div class="m-val">2.4<span style="font-size:.8rem;color:var(--t3)"> t</span></div><div class="m-sub">CORPOELEC acum. 2026</div></div></div>
+          <div class="card" style="border-color:var(--green)"><div class="metric"><div class="m-lbl">Total Scope 1+2</div><div class="m-val" style="color:var(--green)">4.2<span style="font-size:.8rem"> tCO₂e</span></div><div class="m-sub">Meta: ≤ 10 tCO₂e/año</div></div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Histórico mensual de emisiones</div>
+            <div class="chart-wrap"><canvas id="chart-carbon-bar"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.75rem">Composición por fuente</div>
+            <div class="chart-wrap"><canvas id="chart-carbon-pie"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:.65rem">Registro de emisiones — auditable</div>
+          <table class="tbl">
+            <thead><tr><th>Mes</th><th>Fuente</th><th>Scope</th><th>Cantidad</th><th>Factor (kgCO₂e/u)</th><th>tCO₂e</th><th>companyId</th><th>Evidencia</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Ene 2026</td><td>Electricidad CORPOELEC</td><td><span class="tag tb">Scope 2</span></td><td>1.850 kWh</td><td>0.547</td><td><b>1.012</b></td><td><code style="font-size:.6rem">inmotex_001</code></td><td><span class="tag tg">📄 Factura</span></td><td><span class="tag tg">✓ Verificado</span></td></tr>
+              <tr><td>Ene 2026</td><td>Gasolina vehículo</td><td><span class="tag tgr">Scope 1</span></td><td>80 L</td><td>2.31</td><td><b>0.185</b></td><td><code style="font-size:.6rem">inmotex_001</code></td><td><span class="tag tg">📄 Recibo</span></td><td><span class="tag tg">✓ Verificado</span></td></tr>
+              <tr><td>Feb 2026</td><td>Electricidad CORPOELEC</td><td><span class="tag tb">Scope 2</span></td><td>—</td><td>0.547</td><td>—</td><td><code style="font-size:.6rem">inmotex_001</code></td><td><span class="tag tr">Falta</span></td><td><span class="tag tr">⚠ Pendiente</span></td></tr>
+              <tr><td>Feb 2026</td><td>Gasolina vehículo</td><td><span class="tag tgr">Scope 1</span></td><td>75 L</td><td>2.31</td><td><b>0.173</b></td><td><code style="font-size:.6rem">inmotex_001</code></td><td><span class="tag ta">En revisión</span></td><td><span class="tag ta">Revisión</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-top:.85rem">
+          <div class="card-title" style="margin-bottom:.5rem">Factores de emisión — Venezuela (GHG Protocol)</div>
+          <table class="tbl">
+            <thead><tr><th>Fuente</th><th>Unidad</th><th>Factor CO₂e</th><th>Referencia</th></tr></thead>
+            <tbody>
+              <tr><td>Electricidad (CORPOELEC)</td><td>kWh</td><td><b>0.547 kgCO₂e</b></td><td>MPPEE 2024 · GHG Protocol</td></tr>
+              <tr><td>Gasolina</td><td>litro</td><td><b>2.31 kgCO₂e</b></td><td>IPCC AR6 Tier 1</td></tr>
+              <tr><td>Diésel</td><td>litro</td><td><b>2.68 kgCO₂e</b></td><td>IPCC AR6 Tier 1</td></tr>
+              <tr><td>Gas LP / Propano</td><td>kg</td><td><b>2.98 kgCO₂e</b></td><td>IPCC AR6 Tier 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ KPIs EDITOR ═══ -->
+      <div class="panel" id="pg-kpis">
+        <div class="ph"><div class="ph-title">KPIs — Editor dinámico</div><div class="ph-sub">Datos guardados en localStorage → Firestore al conectar. Edita, crea y actualiza tus KPIs.</div>
+          <div class="ph-actions"><button class="btn p" onclick="openM('m-new-kpi')" id="btn-new-kpi">+ Nuevo KPI</button></div></div>
+        <div class="tabs">
+          <div class="tab on" onclick="tab(this,'kp-c')">🌿 Clima</div>
+          <div class="tab" onclick="tab(this,'kp-g')">⚖ Gobernanza</div>
+          <div class="tab" onclick="tab(this,'kp-s')">👥 Social</div>
+          <div class="tab" onclick="tab(this,'kp-cs')">🔗 Cadena</div>
+          <div class="tab" onclick="tab(this,'kp-r')">♻ Circularidad</div>
+        </div>
+        <div class="tp on card" id="kp-c"><div id="kl-c"></div></div>
+        <div class="tp card" id="kp-g"><div id="kl-g"></div></div>
+        <div class="tp card" id="kp-s"><div id="kl-s"></div></div>
+        <div class="tp card" id="kp-cs"><div id="kl-cs"></div></div>
+        <div class="tp card" id="kp-r"><div id="kl-r"></div></div>
+      </div>
+
+      <!-- ═══ EVIDENCIAS ═══ -->
+      <div class="panel" id="pg-evidence">
+        <div class="ph"><div class="ph-title">Gestión de Evidencias</div><div class="ph-sub">Documentación auditada · vinculada a KPIs y Impact Topics · companyId: inmotex_001</div>
+          <div class="ph-actions"><button class="btn p" onclick="openM('m-ev')" id="btn-ev2">↑ Subir evidencia</button></div></div>
+        <div class="g4">
+          <div class="card"><div class="metric"><div class="m-lbl">Total archivadas</div><div class="m-val">8</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Verificadas</div><div class="m-val" style="color:var(--green)">5</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">En revisión</div><div class="m-val" style="color:var(--amber)">2</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Pendientes / vencidas</div><div class="m-val" style="color:var(--red)">1</div></div></div>
+        </div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>Documento</th><th>Tipo</th><th>KPI vinculado</th><th>Impact Topic</th><th>Fecha</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody id="ev-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ PROVEEDORES ═══ -->
+      <div class="panel" id="pg-suppliers">
+        <div class="ph"><div class="ph-title">Cadena de suministro</div><div class="ph-sub">Score ESG · contratos GOTS · trazabilidad · Human Rights compliance</div>
+          <div class="ph-actions"><button class="btn p" onclick="openM('m-sup')" id="btn-sup">+ Proveedor</button></div></div>
+        <div class="g4">
+          <div class="card"><div class="metric"><div class="m-lbl">Total</div><div class="m-val">7</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Documentados</div><div class="m-val" style="color:var(--green)">4</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Sin contrato</div><div class="m-val" style="color:var(--red)">3</div></div></div>
+          <div class="card"><div class="metric"><div class="m-lbl">Score prom.</div><div class="m-val" style="color:var(--amber)">62</div></div></div>
+        </div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>Proveedor</th><th>Tipo</th><th>Ubicación</th><th>Score ESG</th><th>GOTS</th><th>Trazabilidad</th><th>Política DDHH</th><th>Estado</th></tr></thead>
+            <tbody id="sup-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ REPORTES ═══ -->
+      <div class="panel" id="pg-reports">
+        <div class="ph"><div class="ph-title">Reportes & Exportación</div><div class="ph-sub">PDF · GHG Protocol · BIA Export · Auditoría</div></div>
+        <div class="g3">
+          <div class="card" style="text-align:center;padding:1.5rem;cursor:pointer" onclick="generateReport('esg')">
+            <div style="font-size:1.8rem;margin-bottom:.5rem">📊</div>
+            <div class="card-title" style="margin-bottom:.25rem">Reporte ESG Trimestral</div>
+            <div class="card-sub" style="margin-bottom:.85rem">KPIs + emisiones + evidencias + score</div>
+            <button class="btn p" style="width:100%">Generar & Imprimir</button>
+          </div>
+          <div class="card" style="text-align:center;padding:1.5rem;cursor:pointer" onclick="generateReport('ghg')">
+            <div style="font-size:1.8rem;margin-bottom:.5rem">🌿</div>
+            <div class="card-title" style="margin-bottom:.25rem">Reporte GHG Protocol</div>
+            <div class="card-sub" style="margin-bottom:.85rem">Scope 1+2 · factores · evidencias</div>
+            <button class="btn p" style="width:100%">Generar & Imprimir</button>
+          </div>
+          <div class="card" style="text-align:center;padding:1.5rem;cursor:pointer" onclick="exportJSON()">
+            <div style="font-size:1.8rem;margin-bottom:.5rem">◎</div>
+            <div class="card-title" style="margin-bottom:.25rem">Export BIA + JSON</div>
+            <div class="card-sub" style="margin-bottom:.85rem">Para subir a bimpactassessment.net</div>
+            <button class="btn" style="width:100%">↓ Exportar JSON</button>
+          </div>
+        </div>
+        <div class="rpt-card" id="report-preview">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between">
+            <div>
+              <div style="font-family:var(--mono);font-size:.58rem;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.25rem">Vista previa</div>
+              <div class="rpt-title" id="rpt-title">Reporte de Sostenibilidad — Q1 2026</div>
+              <div style="font-size:.68rem;color:var(--t3);margin-top:.2rem" id="rpt-subtitle">Inmotex · Musafil · Venezuela · EVIDA Platform</div>
+            </div>
+            <span class="tag tg">Confidencial ESG</span>
+          </div>
+          <div class="rpt-bar"></div>
+          <div class="g4" style="margin-bottom:1rem">
+            <div><div style="font-family:var(--mono);font-size:.58rem;color:var(--t3)">BIA Score</div><div style="font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--amber)">42 / 80</div></div>
+            <div><div style="font-family:var(--mono);font-size:.58rem;color:var(--t3)">Emisiones totales</div><div style="font-family:var(--mono);font-size:1.3rem;font-weight:600">4.2 tCO₂e</div></div>
+            <div><div style="font-family:var(--mono);font-size:.58rem;color:var(--t3)">Residuo valorizado</div><div style="font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--green)">4.9 t</div></div>
+            <div><div style="font-family:var(--mono);font-size:.58rem;color:var(--t3)">Proveedores doc.</div><div style="font-family:var(--mono);font-size:1.3rem;font-weight:600">4 / 7</div></div>
+          </div>
+          <div id="rpt-body" style="font-size:.75rem;color:var(--t2);line-height:1.7">Inmotex opera la primera planta venezolana de extracción mecánica de fibra de plátano (Musafil). El proceso 100% mecánico sin agentes químicos permite documentar y validar la huella ambiental con trazabilidad completa desde la finca bananera hasta el hilo terminado, cumpliendo con los prerequisitos de la cadena de custodia GOTS y los nuevos estándares B Corp 2025.</div>
+        </div>
+      </div>
+
+      <!-- ═══ USUARIOS ═══ -->
+      <div class="panel" id="pg-users">
+        <div class="ph"><div class="ph-title">Usuarios & Roles</div><div class="ph-sub">Multi-tenant · companyId: inmotex_001 · Firebase Auth</div>
+          <div class="ph-actions"><button class="btn p" id="btn-add-user">+ Invitar usuario</button></div></div>
+        <div class="card" style="margin-bottom:.85rem">
+          <table class="tbl">
+            <thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>companyId</th><th>Permisos clave</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="width:24px;height:24px;font-size:.55rem">AP</div>Albert Peña</div></td><td>albert@inmotex.com</td><td><span class="tag tg">Admin Owner</span></td><td><code>inmotex_001</code></td><td>Todo · sin restricciones</td><td><span class="tag tg">Activo</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="width:24px;height:24px;font-size:.55rem;background:var(--blue)">OP</div>Operador Planta</div></td><td>planta@inmotex.com</td><td><span class="tag tb">Operador</span></td><td><code>inmotex_001</code></td><td>KPIs · Carbono · Evidencias</td><td><span class="tag tg">Activo</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="width:24px;height:24px;font-size:.55rem;background:var(--amber)">AU</div>Auditor Externo</div></td><td>auditor@controlunion.com</td><td><span class="tag ta">Auditor</span></td><td><code>inmotex_001</code></td><td>Solo lectura · evidencias</td><td><span class="tag tgr">Inactivo</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="width:24px;height:24px;font-size:.55rem;background:var(--t2)">PR</div>Finca La Esperanza</div></td><td>finca1@gmail.com</td><td><span class="tag tgr">Proveedor</span></td><td><code>inmotex_001</code></td><td>Solo sus documentos</td><td><span class="tag tg">Activo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:.65rem">Control de acceso real — implementación Firebase</div>
+          <div style="font-family:var(--mono);font-size:.68rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1rem;line-height:2;color:var(--t2)">
+<span style="color:var(--t3)">// Firestore Security Rules — companies/{companyId}</span><br>
+<span style="color:var(--blue)">function</span> isAdmin() { <span style="color:var(--green)">return</span> get(/users/$(request.auth.uid)).data.role == <span style="color:var(--amber)">'admin'</span>; }<br>
+<span style="color:var(--blue)">function</span> isOperador() { <span style="color:var(--green)">return</span> get(/users/$(request.auth.uid)).data.role in [<span style="color:var(--amber)">'admin','operador'</span>]; }<br>
+<span style="color:var(--blue)">function</span> sameCompany() { <span style="color:var(--green)">return</span> resource.data.companyId == request.auth.token.companyId; }<br>
+<br>
+match /companies/{companyId}/kpis/{kpiId} {<br>
+&nbsp;&nbsp;allow read: <span style="color:var(--green)">if</span> sameCompany();<br>
+&nbsp;&nbsp;allow write: <span style="color:var(--green)">if</span> isOperador() && sameCompany();<br>
+}<br>
+match /companies/{companyId}/users/{userId} {<br>
+&nbsp;&nbsp;allow read, write: <span style="color:var(--green)">if</span> isAdmin() && sameCompany();<br>
+}
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SETTINGS ═══ -->
+      <div class="panel" id="pg-settings">
+        <div class="ph"><div class="ph-title">Configuración del sistema</div><div class="ph-sub">Firebase · Multi-tenant · Empresa</div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.85rem">Datos de la empresa</div>
+            <label class="form-label">companyId (auto-generado)</label><input class="form-ctrl" value="inmotex_001" readonly style="background:#f0f3f5;font-family:var(--mono);font-size:.72rem">
+            <label class="form-label">Nombre legal</label><input class="form-ctrl" value="Inmotex C.A.">
+            <label class="form-label">Nombre comercial</label><input class="form-ctrl" value="Inmotex · Musafil">
+            <div class="form-row" style="margin-top:.65rem">
+              <div><label class="form-label">Sector</label><select class="form-ctrl"><option>Agroindustria textil</option></select></div>
+              <div><label class="form-label">País</label><select class="form-ctrl"><option>Venezuela</option></select></div>
+            </div>
+            <button class="btn p" style="margin-top:.85rem">Guardar cambios</button>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:.85rem">Firebase — Conexión (Plan Spark = GRATIS)</div>
+            <div class="al al-a" style="margin-bottom:.85rem">Modo MVP local. Datos en localStorage. Pega tus credenciales Firebase para activar la nube.</div>
+            <label class="form-label">API Key</label><input class="form-ctrl" type="password" placeholder="AIzaSy...">
+            <label class="form-label">Project ID</label><input class="form-ctrl" placeholder="evida-inmotex-2026">
+            <label class="form-label">Auth Domain</label><input class="form-ctrl" placeholder="evida-inmotex.firebaseapp.com">
+            <label class="form-label">Storage Bucket</label><input class="form-ctrl" placeholder="evida-inmotex.appspot.com">
+            <button class="btn p" style="margin-top:.85rem;margin-right:.5rem">Conectar Firebase</button>
+            <button class="btn" onclick="exportJSON()">↓ Backup JSON</button>
+            <div class="al al-g" style="margin-top:.85rem"><b>Plan Spark gratuito incluye:</b><span>Firestore 1GB · Auth ilimitado · Storage 5GB · Hosting 10GB</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:.65rem">Arquitectura Firestore — Schema multi-tenant</div>
+          <div style="font-family:var(--mono);font-size:.68rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1rem;line-height:2;color:var(--t2)">
+companies/{companyId}/<br>
+&nbsp;&nbsp;├─ profile &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--t3)">// nombre, sector, país, plan</span><br>
+&nbsp;&nbsp;├─ kpis/{kpiId} &nbsp;&nbsp;<span style="color:var(--t3)">// {name, area, value, period, companyId}</span><br>
+&nbsp;&nbsp;├─ emissions/{id} <span style="color:var(--t3)">// {month, source, scope, qty, factor, tco2e}</span><br>
+&nbsp;&nbsp;├─ evidence/{id} &nbsp;<span style="color:var(--t3)">// {name, type, kpi, topic, storageUrl, status}</span><br>
+&nbsp;&nbsp;├─ suppliers/{id} <span style="color:var(--t3)">// {name, type, score, gots, status}</span><br>
+&nbsp;&nbsp;├─ bcorp/{topicId} <span style="color:var(--t3)">// {pts, pct, items[]}</span><br>
+&nbsp;&nbsp;└─ users/{userId} &nbsp;<span style="color:var(--t3)">// {email, role, avatar, active}</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /workspace -->
+</div><!-- /app -->
+
+<!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+<!-- KPI Modal -->
+<div class="modal-overlay" id="m-kpi" onclick="if(event.target===this)closeM('m-kpi')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Registrar valor de KPI</div>
+    <div class="modal-sub">Agrega un valor medido. Se guardará con companyId: inmotex_001</div>
+    <label class="form-label">Área ESG</label>
+    <select class="form-ctrl"><option>Clima</option><option>Gobernanza</option><option>Social</option><option>Cadena</option><option>Circularidad</option></select>
+    <label class="form-label">KPI</label>
+    <select class="form-ctrl"><option>Emisiones Scope 1 (tCO₂e)</option><option>Emisiones Scope 2 (tCO₂e)</option><option>Electricidad consumida (kWh)</option><option>Pseudotallo procesado (kg)</option><option>Lotes rechazados QC (%)</option><option>Proveedores documentados (#)</option></select>
+    <div class="form-row">
+      <div><label class="form-label">Valor medido</label><input class="form-ctrl" placeholder="Ej: 1.85"></div>
+      <div><label class="form-label">Período</label><input class="form-ctrl" type="month" value="2026-02"></div>
+    </div>
+    <label class="form-label">Fuente / método de cálculo</label>
+    <input class="form-ctrl" placeholder="Ej: Factura CORPOELEC · Báscula planta">
+    <label class="form-label">Notas adicionales</label>
+    <textarea class="form-ctrl" rows="2" placeholder="Observaciones del período..."></textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeM('m-kpi')">Cancelar</button>
+      <button class="btn p" onclick="saveKPI()">Guardar KPI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Evidence Modal -->
+<div class="modal-overlay" id="m-ev" onclick="if(event.target===this)closeM('m-ev')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Subir evidencia</div>
+    <div class="modal-sub">Vincula documentos a KPIs e Impact Topics. Se archiva en Firebase Storage con companyId.</div>
+    <label class="form-label">Nombre del documento</label>
+    <input class="form-ctrl" placeholder="Ej: Factura eléctrica febrero 2026" id="ev-name-input">
+    <div class="form-row">
+      <div><label class="form-label">Tipo</label>
+        <select class="form-ctrl" id="ev-type-input"><option>Factura / Recibo</option><option>Contrato / Acuerdo</option><option>Informe técnico</option><option>Ficha de lote QC</option><option>Certificado</option><option>Foto / Video</option><option>Política interna</option></select></div>
+      <div><label class="form-label">Fecha del documento</label><input class="form-ctrl" type="date" id="ev-date-input"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">KPI vinculado</label>
+        <select class="form-ctrl"><option>Scope 1 — Emisiones</option><option>Scope 2 — Emisiones</option><option>Proveedores documentados</option><option>Pseudotallo procesado</option><option>Empleados formales</option></select></div>
+      <div><label class="form-label">Impact Topic B-Corp</label>
+        <select class="form-ctrl"><option>Climate Action</option><option>Purpose & Governance</option><option>Fair Work</option><option>Human Rights</option><option>Environmental Stewardship</option><option>JEDI</option></select></div>
+    </div>
+    <label class="form-label">Archivo (Firebase Storage en producción)</label>
+    <div class="upload-zone" onclick="toast('En producción: firebase.storage().ref(companyId+/evidence/).put(file)')">
+      <div style="font-size:1.2rem;margin-bottom:.3rem">↑</div>
+      <div style="font-size:.72rem;color:var(--t3)">Arrastra el archivo aquí o haz clic</div>
+      <div style="font-size:.62rem;color:var(--t3);margin-top:.2rem">PDF, DOCX, XLSX, JPG, PNG · máx 20MB</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeM('m-ev')">Cancelar</button>
+      <button class="btn p" onclick="saveEvidence()">Archivar evidencia</button>
+    </div>
+  </div>
+</div>
+
+<!-- Carbon Modal -->
+<div class="modal-overlay" id="m-carbon" onclick="if(event.target===this)closeM('m-carbon')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Registrar consumo energético</div>
+    <div class="modal-sub">El motor calcula tCO₂e automáticamente con factores GHG Protocol</div>
+    <div class="form-row">
+      <div><label class="form-label">Fuente de energía</label>
+        <select class="form-ctrl" id="c-src" onchange="calcCO2()">
+          <option value="0.547" data-scope="2" data-u="kWh">Electricidad CORPOELEC (kWh)</option>
+          <option value="2.31" data-scope="1" data-u="litros">Gasolina (litros)</option>
+          <option value="2.68" data-scope="1" data-u="litros">Diésel (litros)</option>
+          <option value="2.98" data-scope="1" data-u="kg">Gas LP (kg)</option>
+        </select></div>
+      <div><label class="form-label">Período</label><input class="form-ctrl" type="month" value="2026-02" id="c-period"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Cantidad consumida</label><input class="form-ctrl" type="number" id="c-qty" placeholder="Ej: 1850" oninput="calcCO2()"></div>
+      <div><label class="form-label">Scope (automático)</label><input class="form-ctrl" id="c-scope" readonly value="Scope 2" style="background:#f0f3f5"></div>
+    </div>
+    <div class="calc-box">
+      <div style="font-size:.6rem;color:var(--gd);margin-bottom:3px">Emisión calculada — GHG Protocol</div>
+      <div class="calc-result" id="c-result">— tCO₂e</div>
+      <div class="calc-note" id="c-note">Factor: 0.547 kgCO₂e/kWh · MPPEE 2024</div>
+    </div>
+    <label class="form-label">Evidencia de respaldo</label>
+    <div class="upload-zone" style="padding:.75rem" onclick="toast('Vincula la factura o recibo a este registro de emisión.')">
+      <div style="font-size:.72rem;color:var(--t3)">↑ Adjuntar factura o recibo (PDF/JPG)</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeM('m-carbon')">Cancelar</button>
+      <button class="btn p" onclick="saveCO2()">Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- New KPI Modal -->
+<div class="modal-overlay" id="m-new-kpi" onclick="if(event.target===this)closeM('m-new-kpi')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Crear nuevo KPI personalizado</div>
+    <div class="modal-sub">Se guarda en localStorage → Firestore al conectar. companyId: inmotex_001</div>
+    <label class="form-label">Nombre del KPI</label><input class="form-ctrl" id="nk-name" placeholder="Ej: Agua consumida en planta (L/mes)">
+    <div class="form-row">
+      <div><label class="form-label">Área ESG</label>
+        <select class="form-ctrl" id="nk-area"><option value="c">Clima</option><option value="g">Gobernanza</option><option value="s">Social</option><option value="cs">Cadena</option><option value="r">Circularidad</option></select></div>
+      <div><label class="form-label">Frecuencia</label>
+        <select class="form-ctrl" id="nk-freq"><option>Semanal</option><option selected>Mensual</option><option>Trimestral</option><option>Anual</option></select></div>
+    </div>
+    <label class="form-label">Fórmula / Cómo se calcula</label>
+    <input class="form-ctrl" id="nk-calc" placeholder="Ej: Medidor de agua / factura mensual">
+    <div class="form-row">
+      <div><label class="form-label">Valor inicial</label><input class="form-ctrl" id="nk-val" placeholder="Ej: 1.850 kWh"></div>
+      <div><label class="form-label">Estado</label>
+        <select class="form-ctrl" id="nk-status"><option value="g">Verde — OK</option><option value="a">Amarillo — Parcial</option><option value="r">Rojo — Pendiente</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeM('m-new-kpi')">Cancelar</button>
+      <button class="btn p" onclick="createKPI()">Crear KPI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal-overlay" id="m-sup" onclick="if(event.target===this)closeM('m-sup')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Agregar proveedor</div>
+    <div class="modal-sub">Se registra en la cadena de suministro con trazabilidad. companyId: inmotex_001</div>
+    <label class="form-label">Nombre / Razón social</label><input class="form-ctrl" placeholder="Ej: Finca El Vigía - José Rodríguez">
+    <div class="form-row">
+      <div><label class="form-label">Tipo</label><select class="form-ctrl"><option>Finca bananera (pseudotallos)</option><option>Hilandería</option><option>Proveedor algodón</option><option>Logística</option></select></div>
+      <div><label class="form-label">Ubicación</label><input class="form-ctrl" placeholder="El Vigía, Mérida"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Contrato GOTS</label><select class="form-ctrl"><option>No — pendiente</option><option>Sí — firmado</option><option>En proceso</option></select></div>
+      <div><label class="form-label">Política DDHH</label><select class="form-ctrl"><option>No firmada</option><option>Firmada</option></select></div>
+    </div>
+    <label class="form-label">Score ESG inicial (0-100)</label><input class="form-ctrl" type="number" min="0" max="100" placeholder="Ej: 65">
+    <div class="modal-footer">
+      <button class="btn" onclick="closeM('m-sup')">Cancelar</button>
+      <button class="btn p" onclick="closeM('m-sup');toast('Proveedor agregado al sistema')">Agregar proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+// ─── STATE / SESSION ───────────────────────────────────────
+const SESSION = { role:'admin', email:'albert@inmotex.com', name:'Albert Peña', companyId:'inmotex_001', company:'Inmotex · Musafil' };
+const ROLE_NAMES = { admin:'Admin Owner', operador:'Operador', auditor:'Auditor', proveedor:'Proveedor' };
+const ROLE_CLASSES = { admin:'rt-admin', operador:'rt-op', auditor:'rt-audit', proveedor:'rt-sup' };
+
+// ─── DATOS ─────────────────────────────────────────────────
+const TOPICS = [
+  {icon:'🏛',name:'Purpose & Stakeholder Governance',sub:'Estatutos · Transparencia · Misión',pct:45,color:'#1D6FBF',pts:9},
+  {icon:'⚡',name:'Climate Action',sub:'Scope 1+2 · Plan climático · Obj. 1.5°C',pct:35,color:'#1A7F4B',pts:7},
+  {icon:'👷',name:'Fair Work',sub:'Contratos · Salarios · Seguridad laboral',pct:60,color:'#2EA866',pts:12},
+  {icon:'⚖',name:'JEDI (Justice, Equity, Diversity)',sub:'Diversidad · No discriminación',pct:25,color:'#C4760A',pts:5},
+  {icon:'🤲',name:'Human Rights',sub:'Cadena suministro · No trabajo infantil',pct:30,color:'#C4760A',pts:6},
+  {icon:'🌿',name:'Environmental Stewardship & Circularity',sub:'Residuos · Agua · Biodiversidad',pct:65,color:'#1A7F4B',pts:13},
+  {icon:'🏛',name:'Government Affairs & Collective Action',sub:'Lobbying transparente · Acción colectiva',pct:0,color:'#8B949E',pts:0},
+];
+
+const FOUNDATION = [
+  {t:'Empresa operando ≥ 12 meses',d:'Requisito de elegibilidad básico',st:'done',pts:0},
+  {t:'B Impact Assessment completado (BIA)',d:'bimpactassessment.net · Gratuito',st:'half',pts:0},
+  {t:'Disclosure Questionnaire entregado',d:'Prácticas sensibles divulgadas a B Lab',st:'half',pts:0},
+  {t:'Estatutos con gobernanza de stakeholders',d:'Modificar acta constitutiva CA ante notario',st:'none',pts:8},
+  {t:'Score BIA ≥ 80 puntos',d:'Objetivo final de certificación',st:'none',pts:80},
+  {t:'Emisiones Scope 1 y 2 medidas y publicadas',d:'Obligatorio bajo estándares B Lab 2025',st:'half',pts:6},
+  {t:'Plan de acción climática escrito',d:'Alineado con objetivo 1.5°C · Fundamentos',st:'none',pts:4},
+  {t:'Publicación pública de métricas de impacto',d:'Transparencia requerida tras certificar',st:'none',pts:0},
+];
+
+const SCORE_ITEMS = [
+  {id:'s1',t:'Proceso mecánico sin químicos documentado',pts:4,area:'Environmental',done:true},
+  {id:'s2',t:'Fichas de lote con trazabilidad archivadas',pts:3,area:'Governance',done:true},
+  {id:'s3',t:'Contratos laborales formalizados (3 empleados)',pts:5,area:'Fair Work',done:true},
+  {id:'s4',t:'Salarios ≥ salario mínimo documentados',pts:4,area:'Fair Work',done:true},
+  {id:'s5',t:'Política de calidad documentada',pts:3,area:'Governance',done:true},
+  {id:'s6',t:'Proveedores con contrato firmado (4/7)',pts:6,area:'Human Rights',done:true},
+  {id:'s7',t:'Registro de incidentes laborales (0)',pts:3,area:'Fair Work',done:true},
+  {id:'s8',t:'Empresa operando ≥ 12 meses',pts:0,area:'Eligibility',done:true},
+  {id:'s9',t:'Emisiones Scope 1+2 Jan 2026 registradas',pts:3,area:'Climate',done:true},
+  {id:'s10',t:'Residuo agrícola valorizado documentado',pts:4,area:'Environmental',done:true},
+  {id:'s11',t:'Acuerdo de coproducción formal firmado',pts:2,area:'Governance',done:true},
+  {id:'s12',t:'Estatutos con gobernanza de stakeholders',pts:8,area:'Governance',done:false},
+  {id:'s13',t:'Emisiones Scope 2 Feb 2026 registradas',pts:2,area:'Climate',done:false},
+  {id:'s14',t:'Política no trabajo infantil (7 fincas)',pts:8,area:'Human Rights',done:false},
+  {id:'s15',t:'Plan de acción climática escrito',pts:4,area:'Climate',done:false},
+  {id:'s16',t:'Política anticorrupción publicada',pts:3,area:'Governance',done:false},
+  {id:'s17',t:'3 proveedores restantes con contrato',pts:4,area:'Human Rights',done:false},
+  {id:'s18',t:'Medición consumo de agua en planta',pts:2,area:'Environmental',done:false},
+];
+
+let KPI_DATA = JSON.parse(localStorage.getItem('evida_kpis') || 'null') || {
+  c:[
+    {n:'Emisiones Scope 1 (combustión directa)',v:'0.36 tCO₂e',f:'Mensual',s:'g',calc:'Combustible × Factor IPCC AR6'},
+    {n:'Emisiones Scope 2 (electricidad)',v:'1.01 tCO₂e',f:'Mensual',s:'g',calc:'kWh × Factor red nacional Venezuela'},
+    {n:'Electricidad total consumida',v:'1.850 kWh',f:'Mensual',s:'g',calc:'Factura CORPOELEC mensual'},
+    {n:'Combustible vehículo (litros/mes)',v:'80 L',f:'Mensual',s:'g',calc:'Recibos de gasolina archivados'},
+    {n:'Intensidad carbono / kg Musafil',v:'2.65 kgCO₂e',f:'Mensual',s:'a',calc:'Emisiones totales / kg Musafil producido'},
+    {n:'Reducción emisiones vs período anterior',v:'-12%',f:'Mensual',s:'g',calc:'(t1 - t0) / t0 × 100'},
+    {n:'Energía renovable (%)',v:'0%',f:'Anual',s:'r',calc:'kWh renovable / kWh total × 100'},
+    {n:'Plan climático documentado (S/N)',v:'No',f:'Anual',s:'r',calc:'Documento aprobado y archivado'},
+  ],
+  g:[
+    {n:'Estatutos con gobernanza de stakeholders',v:'No',f:'Anual',s:'r',calc:'Acta notariada modificada S/N'},
+    {n:'Reuniones de directiva documentadas (#)',v:'2',f:'Trimestral',s:'a',calc:'Actas de reunión archivadas'},
+    {n:'Política anticorrupción publicada',v:'No',f:'Anual',s:'r',calc:'Documento aprobado por gerencia S/N'},
+    {n:'Score BIA actualizado',v:'42/80',f:'Trimestral',s:'a',calc:'Plataforma bimpactassessment.net'},
+    {n:'Auditoría financiera externa',v:'No',f:'Anual',s:'r',calc:'Informe auditor externo S/N'},
+  ],
+  s:[
+    {n:'Empleados directos (#)',v:'3',f:'Mensual',s:'g',calc:'Nómina activa registrada'},
+    {n:'Salario promedio / salario mínimo (ratio)',v:'1.4x',f:'Mensual',s:'g',calc:'Salario promedio / SMVM vigente Venezuela'},
+    {n:'Accidentes laborales (#)',v:'0',f:'Mensual',s:'g',calc:'Registro de incidentes en planta'},
+    {n:'Capacitación RRHH (horas/persona/año)',v:'4h',f:'Anual',s:'a',calc:'Registro de asistencia a formaciones'},
+    {n:'Política de no discriminación publicada',v:'No',f:'Anual',s:'r',calc:'Documento aprobado S/N'},
+    {n:'Rotación de personal (%)',v:'0%',f:'Anual',s:'g',calc:'(Bajas / Total empleados) × 100'},
+  ],
+  cs:[
+    {n:'Proveedores totales en cadena (#)',v:'7',f:'Trimestral',s:'a',calc:'Lista maestra de proveedores'},
+    {n:'Proveedores con contrato firmado',v:'4/7',f:'Trimestral',s:'a',calc:'Contratos en expediente físico/digital'},
+    {n:'Con cláusula GOTS trazabilidad',v:'4/7',f:'Trimestral',s:'a',calc:'Contratos con cláusula GOTS verificados'},
+    {n:'Política no trabajo infantil firmada',v:'No',f:'Anual',s:'r',calc:'Política firmada por cada proveedor S/N'},
+    {n:'Fichas de lote con trazabilidad (#)',v:'89',f:'Mensual',s:'g',calc:'Fichas archivadas en sistema EVIDA'},
+    {n:'% materia prima con origen documentado',v:'57%',f:'Mensual',s:'a',calc:'kg trazados / kg totales × 100'},
+  ],
+  r:[
+    {n:'Pseudotallo procesado (kg/mes)',v:'2.450 kg',f:'Semanal',s:'g',calc:'Báscula de plataforma digital'},
+    {n:'Residuo agrícola valorizado (%)',v:'100%',f:'Mensual',s:'g',calc:'Pseudotallo = 100% residuo agrícola'},
+    {n:'Agua consumida en planta (L/mes)',v:'—',f:'Mensual',s:'r',calc:'Medidor de agua o factura mensual'},
+    {n:'Residuos sólidos generados (kg/mes)',v:'15 kg',f:'Mensual',s:'g',calc:'Pesada contenedor de residuos'},
+    {n:'% residuos sólidos reciclados',v:'60%',f:'Mensual',s:'a',calc:'kg reciclados / kg totales × 100'},
+    {n:'Fibra aprovechada / pseudotallo entrada',v:'~10%',f:'Mensual',s:'a',calc:'kg fibra seca / kg pseudotallo × 100'},
+  ]
+};
+
+const EV_DATA = [
+  {n:'Ficha de lote #0089',t:'Ficha QC',k:'Trazabilidad',top:'Environmental',d:'02/02/2026',v:'02/08/2026',s:'done'},
+  {n:'Factura eléctrica enero 2026',t:'Factura',k:'Scope 2',top:'Climate Action',d:'31/01/2026',v:'31/01/2027',s:'rev'},
+  {n:'Contrato Finca La Esperanza',t:'Contrato',k:'Proveedores',top:'Human Rights',d:'28/01/2026',v:'28/01/2027',s:'done'},
+  {n:'Recibo gasolina enero',t:'Recibo',k:'Scope 1',top:'Climate Action',d:'30/01/2026',v:'30/01/2027',s:'done'},
+  {n:'Política de calidad interna',t:'Política',k:'Gobernanza',top:'Purpose & Gov.',d:'15/01/2026',v:'15/01/2027',s:'done'},
+  {n:'Contrato Finca El Vigía',t:'Contrato',k:'Proveedores',top:'Human Rights',d:'10/01/2026',v:'10/01/2027',s:'done'},
+  {n:'Declaración ambiental proceso',t:'Informe',k:'Proceso',top:'Environmental',d:'05/01/2026',v:'05/01/2027',s:'rev'},
+  {n:'Contratos laborales (3)',t:'Contrato',k:'Empleados',top:'Fair Work',d:'01/01/2026',v:'01/01/2027',s:'done'},
+];
+
+const SUP_DATA = [
+  {n:'Finca La Esperanza',t:'Finca bananera',l:'El Vigía, Mérida',sc:72,g:'✓',tr:'✓',dh:'Firmada',s:'done'},
+  {n:'Finca El Vigía',t:'Finca bananera',l:'El Vigía, Mérida',sc:68,g:'✓',tr:'✓',dh:'Firmada',s:'done'},
+  {n:'Hilandería Aliada C.A.',t:'Hilandería',l:'Valencia, Carabobo',sc:78,g:'✓',tr:'✓',dh:'Firmada',s:'done'},
+  {n:'Finca Los Naranjos',t:'Finca bananera',l:'Maracaibo, Zulia',sc:65,g:'✓',tr:'Parcial',dh:'Pendiente',s:'done'},
+  {n:'Finca El Chivo',t:'Finca bananera',l:'Machiques, Zulia',sc:48,g:'✗',tr:'Parcial',dh:'No',s:'red'},
+  {n:'Proveedor Algodón I',t:'Algodón',l:'Importación',sc:55,g:'✗',tr:'✗',dh:'No',s:'amber'},
+  {n:'Transporte Regional',t:'Logística',l:'Mérida',sc:40,g:'N/A',tr:'✗',dh:'No',s:'amber'},
+];
+
+// ─── LOGIN ─────────────────────────────────────────────────
+let selectedRole = 'admin';
+function selRole(el){
+  document.querySelectorAll('.role-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedRole = el.dataset.role;
+}
+function doLogin(){
+  SESSION.role = selectedRole;
+  SESSION.name = {admin:'Albert Peña',operador:'Operador Planta',auditor:'Auditor Externo',proveedor:'Finca La Esperanza'}[selectedRole];
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('show');
+  setupRole();
+  render();
+  setTimeout(()=>{
+    animateRing();
+    initCharts();
+  }, 200);
+}
+function logout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').classList.remove('show');
+}
+
+// ─── ROLE-BASED UI ─────────────────────────────────────────
+function setupRole(){
+  const r = SESSION.role;
+  document.getElementById('tn-name').textContent = SESSION.name;
+  document.getElementById('tn-co').textContent = SESSION.company;
+  document.getElementById('tn-avatar').textContent = SESSION.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const roleEl = document.getElementById('tn-role');
+  roleEl.textContent = ROLE_NAMES[r];
+  roleEl.className = 'role-tag ' + ROLE_CLASSES[r];
+  const restrict = (id) => { const el=document.getElementById(id); if(el) el.classList.add('restricted'); };
+  const hide = (id) => { const el=document.getElementById(id); if(el) el.classList.add('sb-hidden'); };
+  if(r==='auditor'||r==='proveedor'){
+    ['btn-kpi','btn-ev','btn-ev2','btn-carbon','btn-new-kpi','btn-sup','btn-add-user'].forEach(restrict);
+    hide('sb-users'); hide('sb-settings'); hide('sb-admin-section');
+  }
+  if(r==='proveedor'){
+    hide('sb-bcorp');
+  }
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard:'Dashboard ESG',bcorp:'Cumplimiento B-Corp',score:'Motor de Score',
+  carbon:'Carbono Scope 1+2',kpis:'KPIs — Editor dinámico',evidence:'Evidencias',
+  suppliers:'Proveedores',reports:'Reportes',users:'Usuarios & Roles',settings:'Configuración'
+};
+function go(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const pg = document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+  document.title = 'EVIDA — ' + (PAGE_TITLES[id]||id);
+  if(id==='score') setTimeout(initScoreCharts, 100);
+  if(id==='carbon') setTimeout(initCarbonCharts, 100);
+}
+
+// ─── TABS ──────────────────────────────────────────────────
+function tab(btn, targetId){
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  // Find sibling tp elements
+  let next = parent.nextElementSibling;
+  while(next){
+    if(next.classList.contains('tp')) next.classList.remove('on');
+    next = next.nextElementSibling;
+  }
+  const t = document.getElementById(targetId);
+  if(t) t.classList.add('on');
+}
+
+// ─── RENDER ────────────────────────────────────────────────
+function render(){
+  renderTopics();
+  renderFoundation();
+  renderTopicsDetail();
+  renderKPIs();
+  renderEvidence();
+  renderSuppliers();
+  renderScoreChecklist();
+}
+
+function renderTopics(){
+  const el = document.getElementById('topics-dash');
+  if(!el) return;
+  el.innerHTML = TOPICS.map(t=>`
+    <div class="topic-row">
+      <div class="topic-icon" style="background:${t.color}18">${t.icon}</div>
+      <div style="flex:1;min-width:0"><div class="topic-name">${t.name}</div><div class="topic-sub">${t.sub}</div></div>
+      <div class="topic-prog"><div class="prog"><div class="pf" style="width:${t.pct}%;background:${t.color}"></div></div></div>
+      <div class="topic-pts" style="color:${t.color}">${t.pts}pts</div>
+    </div>`).join('');
+}
+
+function renderFoundation(){
+  const el = document.getElementById('found-list');
+  if(!el) return;
+  const icons = {done:'✓',half:'◑',none:''};
+  const cls = {done:'done',half:'half',none:''};
+  el.innerHTML = FOUNDATION.map((f,i)=>`
+    <div class="chk" onclick="toggleFoundation(${i},this)">
+      <div class="cb ${cls[f.st]}">${icons[f.st]}</div>
+      <div style="flex:1"><div style="font-size:.72rem;font-weight:500">${f.t}</div><div style="font-size:.62rem;color:var(--t3)">${f.d}</div></div>
+      ${f.pts?`<div style="font-family:var(--mono);font-size:.62rem;color:var(--green);flex-shrink:0">+${f.pts}</div>`:''}
+    </div>`).join('');
+}
+
+function renderTopicsDetail(){
+  const el = document.getElementById('topics-detail');
+  if(!el) return;
+  el.innerHTML = TOPICS.map(t=>`
+    <div class="card" style="margin-bottom:.65rem">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.65rem">
+        <div class="topic-icon" style="background:${t.color}18;width:32px;height:32px;font-size:1rem">${t.icon}</div>
+        <div style="flex:1"><div class="card-title">${t.name}</div><div class="card-sub">${t.sub}</div></div>
+        <div style="text-align:right"><div style="font-family:var(--mono);font-size:1.15rem;font-weight:600;color:${t.color}">${t.pts}</div><div class="card-sub">pts</div></div>
+      </div>
+      <div class="prog"><div class="pf" style="width:${t.pct}%;background:${t.color}"></div></div>
+      <div style="font-size:.62rem;color:var(--t3);margin-top:3px">${t.pct}% completado de lo disponible</div>
+    </div>`).join('');
+}
+
+function renderKPIs(){
+  const sc = {g:'var(--green)',a:'var(--amber)',r:'var(--red)'};
+  const canEdit = SESSION.role !== 'auditor' && SESSION.role !== 'proveedor';
+  Object.entries(KPI_DATA).forEach(([area, kpis])=>{
+    const el = document.getElementById('kl-'+area);
+    if(!el) return;
+    el.innerHTML = kpis.map((k,i)=>`
+      <div class="kpi-row">
+        <div class="k-dot" style="background:${sc[k.s]||'#aaa'}"></div>
+        <div style="flex:1;min-width:0"><div class="k-name">${k.n}</div><div class="k-calc">${k.calc}</div></div>
+        <div class="k-freq">${k.f}</div>
+        <div class="k-val">${k.v||'—'}</div>
+        ${canEdit?`<button class="btn sm k-edit" onclick="editKPI('${area}',${i})">Actualizar</button>`:''}
+      </div>`).join('');
+  });
+}
+
+function renderEvidence(){
+  const el = document.getElementById('ev-table');
+  if(!el) return;
+  const st = {done:'<span class="tag tg">✓ Verificado</span>',rev:'<span class="tag ta">En revisión</span>',exp:'<span class="tag tr">Vencido</span>'};
+  el.innerHTML = EV_DATA.map(e=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:6px"><span>📄</span>${e.n}</div></td>
+      <td><span class="tag tgr">${e.t}</span></td>
+      <td style="font-size:.68rem;color:var(--t2)">${e.k}</td>
+      <td><span class="tag tb">${e.top}</span></td>
+      <td style="font-family:var(--mono);font-size:.65rem">${e.d}</td>
+      <td style="font-family:var(--mono);font-size:.62rem;color:var(--t3)">${e.v}</td>
+      <td>${st[e.s]||''}</td>
+      <td><button class="btn sm">Ver</button></td>
+    </tr>`).join('');
+}
+
+function renderSuppliers(){
+  const el = document.getElementById('sup-table');
+  if(!el) return;
+  const sc = s => s>=70?'var(--green)':s>=50?'var(--amber)':'var(--red)';
+  const st = {done:'<span class="tag tg">Documentado</span>',red:'<span class="tag tr">Sin contrato</span>',amber:'<span class="tag ta">Parcial</span>'};
+  el.innerHTML = SUP_DATA.map(s=>`
+    <tr>
+      <td><b>${s.n}</b></td>
+      <td><span class="tag tgr">${s.t}</span></td>
+      <td style="font-size:.7rem;color:var(--t2)">${s.l}</td>
+      <td><span style="font-family:var(--mono);font-weight:600;color:${sc(s.sc)}">${s.sc}</span>/100</td>
+      <td><span style="font-family:var(--mono);color:${s.g==='✓'?'var(--green)':'var(--red)'};font-weight:600">${s.g}</span></td>
+      <td style="font-family:var(--mono);font-size:.68rem">${s.tr}</td>
+      <td><span style="font-family:var(--mono);font-size:.68rem;color:${s.dh==='Firmada'?'var(--green)':'var(--red)'}">${s.dh}</span></td>
+      <td>${st[s.s]||''}</td>
+    </tr>`).join('');
+}
+
+function renderScoreChecklist(){
+  const el = document.getElementById('score-checklist');
+  if(!el) return;
+  el.innerHTML = SCORE_ITEMS.map((item,i)=>`
+    <div class="chk" onclick="toggleScore(${i},this)">
+      <div class="cb ${item.done?'done':''}">${item.done?'✓':''}</div>
+      <div style="flex:1"><div style="font-size:.72rem;font-weight:500">${item.t}</div><div style="font-size:.6rem;color:var(--t3)">${item.area}</div></div>
+      <div style="font-family:var(--mono);font-size:.62rem;color:${item.pts?'var(--green)':'var(--t3)'};flex-shrink:0">${item.pts?'+'+item.pts+' pts':'—'}</div>
+    </div>`).join('');
+  updateLiveScore();
+}
+
+function toggleScore(i, el){
+  if(SESSION.role === 'auditor' || SESSION.role === 'proveedor') return;
+  SCORE_ITEMS[i].done = !SCORE_ITEMS[i].done;
+  const cb = el.querySelector('.cb');
+  cb.className = 'cb' + (SCORE_ITEMS[i].done?' done':'');
+  cb.textContent = SCORE_ITEMS[i].done ? '✓' : '';
+  updateLiveScore();
+}
+
+function updateLiveScore(){
+  const score = SCORE_ITEMS.filter(i=>i.done).reduce((s,i)=>s+i.pts, 0);
+  const el = document.getElementById('live-score');
+  const bar = document.getElementById('score-bar');
+  const status = document.getElementById('score-status');
+  if(!el) return;
+  el.textContent = score;
+  const pct = Math.min(100, (score/80)*100);
+  if(bar) bar.style.width = pct + '%';
+  if(bar) bar.className = 'pf ' + (score>=80?'pf-g':score>=60?'pf-a':'pf-r');
+  if(el) el.style.color = score>=80?'var(--green)':score>=60?'var(--amber)':'var(--red)';
+  if(status) status.textContent = score>=80 ? '✓ Score mínimo alcanzado — puedes solicitar certificación B-Corp' : `Faltan ${80-score} puntos para certificar`;
+  if(window._scoreChart) {
+    const done = SCORE_ITEMS.filter(i=>i.done).reduce((s,i)=>s+i.pts,0);
+    const pending = Math.max(0, 80-done);
+    window._scoreChart.data.datasets[0].data = [done, pending, 170];
+    window._scoreChart.update('none');
+  }
+}
+
+function toggleFoundation(i, el){
+  const states = ['none','half','done'];
+  FOUNDATION[i].st = states[(states.indexOf(FOUNDATION[i].st)+1)%3];
+  renderFoundation();
+}
+
+// ─── RING ANIMATION ────────────────────────────────────────
+function animateRing(){
+  const ring = document.getElementById('main-ring');
+  if(!ring) return;
+  const r=46, circ=2*Math.PI*r, pct=42/80;
+  ring.style.strokeDasharray = `${circ*pct} ${circ*(1-pct)}`;
+}
+
+// ─── CHARTS ────────────────────────────────────────────────
+const chartDefaults = {
+  plugins:{legend:{labels:{font:{family:'Geist Mono',size:10},boxWidth:10}}},
+  scales:{x:{grid:{display:false},ticks:{font:{family:'Geist Mono',size:9}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{family:'Geist Mono',size:9}}}},
+};
+
+function initCharts(){
+  // Emissions line
+  const ctx1 = document.getElementById('chart-emissions');
+  if(ctx1 && !ctx1._chartInstance) {
+    ctx1._chartInstance = new Chart(ctx1, {
+      type:'line',
+      data:{labels:['Oct','Nov','Dic','Ene','Feb','Mar'],
+        datasets:[
+          {label:'Scope 1',data:[0.38,0.41,0.35,0.185,0.173,null],borderColor:'#C4760A',backgroundColor:'rgba(196,118,10,0.08)',tension:.35,pointRadius:3,borderWidth:2},
+          {label:'Scope 2',data:[0.98,1.05,0.89,1.012,null,null],borderColor:'#1A7F4B',backgroundColor:'rgba(26,127,75,0.08)',tension:.35,pointRadius:3,borderWidth:2},
+        ]},
+      options:{...chartDefaults,plugins:{...chartDefaults.plugins},responsive:true,maintainAspectRatio:false}
+    });
+  }
+  // Radar
+  const ctx2 = document.getElementById('chart-radar');
+  if(ctx2 && !ctx2._chartInstance) {
+    ctx2._chartInstance = new Chart(ctx2, {
+      type:'radar',
+      data:{labels:['Governance','Climate','Fair Work','JEDI','Human Rights','Environmental','Gov Affairs'],
+        datasets:[{label:'Score actual',data:[45,35,60,25,30,65,0],backgroundColor:'rgba(26,127,75,0.12)',borderColor:'#1A7F4B',pointBackgroundColor:'#1A7F4B',borderWidth:2,pointRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{font:{family:'Geist Mono',size:8},stepSize:25},pointLabels:{font:{family:'Geist Mono',size:8}}}}}
+    });
+  }
+  // B-Corp topics bar
+  const ctx3 = document.getElementById('chart-bar-topics');
+  if(ctx3 && !ctx3._chartInstance) {
+    ctx3._chartInstance = new Chart(ctx3, {
+      type:'bar',
+      data:{labels:['Governance','Climate','Fair Work','JEDI','Human Rights','Environmental','Gov Affairs'],
+        datasets:[
+          {label:'Pts obtenidos',data:[9,7,12,5,6,13,0],backgroundColor:'rgba(26,127,75,0.7)',borderRadius:4},
+          {label:'Pts disponibles',data:[20,18,15,12,14,18,8],backgroundColor:'rgba(216,222,228,0.5)',borderRadius:4},
+        ]},
+      options:{...chartDefaults,plugins:{legend:{labels:{font:{family:'Geist Mono',size:9},boxWidth:8}}},responsive:true,maintainAspectRatio:false,scales:{x:{...chartDefaults.scales.x,stacked:false},y:{...chartDefaults.scales.y,stacked:false}}}
+    });
+  }
+}
+
+function initCarbonCharts(){
+  const c1 = document.getElementById('chart-carbon-bar');
+  if(c1 && !c1._ci) {
+    c1._ci = new Chart(c1, {
+      type:'bar',
+      data:{labels:['Oct','Nov','Dic','Ene','Feb'],
+        datasets:[
+          {label:'Scope 1',data:[0.38,0.41,0.35,0.185,0.173],backgroundColor:'rgba(196,118,10,0.7)',borderRadius:3},
+          {label:'Scope 2',data:[0.98,1.05,0.89,1.012,0],backgroundColor:'rgba(26,127,75,0.7)',borderRadius:3},
+        ]},
+      options:{...chartDefaults,responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Geist Mono',size:9},boxWidth:8}}}}
+    });
+  }
+  const c2 = document.getElementById('chart-carbon-pie');
+  if(c2 && !c2._ci) {
+    c2._ci = new Chart(c2, {
+      type:'doughnut',
+      data:{labels:['Gasolina','Electricidad','Gas LP'],datasets:[{data:[43,57,0],backgroundColor:['rgba(196,118,10,0.8)','rgba(26,127,75,0.8)','rgba(29,111,191,0.8)'],borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Geist Mono',size:9},boxWidth:10}}}}
+    });
+  }
+}
+
+function initScoreCharts(){
+  const score = SCORE_ITEMS.filter(i=>i.done).reduce((s,i)=>s+i.pts,0);
+  const c1 = document.getElementById('chart-score-doughnut');
+  if(c1 && !c1._ci) {
+    window._scoreChart = new Chart(c1, {
+      type:'doughnut',
+      data:{labels:['Pts obtenidos','Faltan para 80','Pts opcionales'],datasets:[{data:[score,Math.max(0,80-score),170],backgroundColor:['rgba(26,127,75,0.8)','rgba(196,118,10,0.5)','rgba(216,222,228,0.4)'],borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Geist Mono',size:9},boxWidth:10}}}}
+    });
+    c1._ci = true;
+  }
+  const c2 = document.getElementById('chart-score-time');
+  if(c2 && !c2._ci) {
+    c2._ci = new Chart(c2, {
+      type:'line',
+      data:{labels:['Ene','Feb','Mar','Abr (est)','May (est)','Jun (est)'],datasets:[{label:'Score proyectado',data:[35,42,42,52,60,72],borderColor:'#1A7F4B',backgroundColor:'rgba(26,127,75,0.08)',tension:.35,borderWidth:2,pointRadius:3,borderDash:[0]},{label:'Meta 80pts',data:[80,80,80,80,80,80],borderColor:'rgba(196,118,10,0.5)',borderWidth:1.5,borderDash:[5,5],pointRadius:0}]},
+      options:{...chartDefaults,responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Geist Mono',size:9},boxWidth:8}}}}
+    });
+  }
+}
+
+// ─── MODALS ────────────────────────────────────────────────
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+
+// ─── CARBON CALC ───────────────────────────────────────────
+function calcCO2(){
+  const qty = parseFloat(document.getElementById('c-qty').value)||0;
+  const src = document.getElementById('c-src');
+  const factor = parseFloat(src.value)||0;
+  const opt = src.options[src.selectedIndex];
+  const scope = opt.dataset.scope;
+  const unit = opt.dataset.u;
+  const result = (qty*factor/1000);
+  document.getElementById('c-result').textContent = qty ? result.toFixed(4)+' tCO₂e' : '— tCO₂e';
+  document.getElementById('c-scope').value = 'Scope ' + scope;
+  const noteMap = {'0.547':'Factor: 0.547 kgCO₂e/kWh · MPPEE 2024 · GHG Protocol','2.31':'Factor: 2.31 kgCO₂e/L · IPCC AR6 Tier 1','2.68':'Factor: 2.68 kgCO₂e/L · IPCC AR6 Tier 1','2.98':'Factor: 2.98 kgCO₂e/kg · IPCC AR6 Tier 1'};
+  document.getElementById('c-note').textContent = noteMap[String(factor)]||'';
+}
+
+// ─── KPI ACTIONS ───────────────────────────────────────────
+function saveKPI(){
+  closeM('m-kpi');
+  toast('KPI registrado · companyId: inmotex_001 · localStorage → Firestore al conectar');
+}
+
+function createKPI(){
+  const name = document.getElementById('nk-name').value.trim();
+  if(!name){toast('Escribe un nombre para el KPI');return;}
+  const area = document.getElementById('nk-area').value;
+  const freq = document.getElementById('nk-freq').value;
+  const calc = document.getElementById('nk-calc').value;
+  const val = document.getElementById('nk-val').value;
+  const status = document.getElementById('nk-status').value;
+  KPI_DATA[area].push({n:name,v:val||'—',f:freq,s:status,calc:calc||'—'});
+  localStorage.setItem('evida_kpis', JSON.stringify(KPI_DATA));
+  renderKPIs();
+  closeM('m-new-kpi');
+  toast('✓ KPI "'+name+'" creado y guardado en localStorage');
+}
+
+function editKPI(area, idx){
+  const kpi = KPI_DATA[area][idx];
+  const newVal = prompt(`Actualizar valor de:\n"${kpi.n}"`, kpi.v);
+  if(newVal !== null){
+    KPI_DATA[area][idx].v = newVal;
+    localStorage.setItem('evida_kpis', JSON.stringify(KPI_DATA));
+    renderKPIs();
+    toast('✓ KPI actualizado · '+kpi.n);
+  }
+}
+
+// ─── EVIDENCE ──────────────────────────────────────────────
+function saveEvidence(){
+  closeM('m-ev');
+  toast('Evidencia archivada · En producción: firebase.storage().ref().put(file) → URL firmada guardada en Firestore');
+}
+
+// ─── CARBON SAVE ───────────────────────────────────────────
+function saveCO2(){
+  closeM('m-carbon');
+  toast('Registro de emisiones guardado · companyId: inmotex_001 · Se añade al historial auditado');
+}
+
+// ─── REPORTS ───────────────────────────────────────────────
+function generateReport(type){
+  const types = {
+    esg:{title:'Reporte de Sostenibilidad — Q1 2026',body:'Inmotex opera la primera planta venezolana de extracción mecánica de fibra de plátano. El proceso 100% mecánico sin agentes químicos permite documentar y validar la huella ambiental con trazabilidad completa desde la finca bananera hasta el hilo terminado Musafil. Este reporte cubre el período enero–marzo 2026 e incluye: KPIs de las 5 áreas ESG, registro de emisiones Scope 1+2, estado de 8 evidencias archivadas, y evaluación de 7 proveedores de la cadena de suministro.'},
+    ghg:{title:'Inventario GHG — Scope 1 & 2 · Q1 2026',body:'Siguiendo la metodología GHG Protocol Corporate Standard, Inmotex ha medido y documentado sus emisiones directas (Scope 1: 1.8 tCO₂e de combustión de gasolina) e indirectas por electricidad (Scope 2: 2.4 tCO₂e de red CORPOELEC). Total Q1: 4.2 tCO₂e. Intensidad: 2.65 kgCO₂e por kg de Musafil producido. Objetivo anual: ≤ 10 tCO₂e. Reducción registrada: 12% vs período anterior. Factores de emisión aplicados: IPCC AR6 Tier 1 + MPPEE Venezuela 2024.'},
+  };
+  const rpt = types[type];
+  if(!rpt) return;
+  document.getElementById('rpt-title').textContent = rpt.title;
+  document.getElementById('rpt-body').textContent = rpt.body;
+  toast('Vista previa actualizada · Usa Ctrl+P para imprimir como PDF');
+}
+
+function exportJSON(){
+  const data = {
+    meta:{companyId:'inmotex_001',company:'Inmotex · Musafil',exportDate:new Date().toISOString(),platform:'EVIDA PRO',version:'2.0'},
+    bcorp:{score:42,target:80,topics:TOPICS,foundation:FOUNDATION},
+    kpis:KPI_DATA,
+    suppliers:SUP_DATA,
+    evidence:EV_DATA,
+    carbon:{scope1:1.8,scope2:2.4,total:4.2,unit:'tCO₂e',period:'Q1 2026'}
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'evida-export-inmotex-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+  toast('JSON exportado · Listo para subir a Firebase o bimpactassessment.net');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3500);
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+window.addEventListener('load',()=>{});
+</script>
+</body>
+</html>
